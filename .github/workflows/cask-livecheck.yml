@@ -9,7 +9,7 @@ on:
 jobs:
   bump:
     runs-on: macos-latest
-    # Permissions required to push commits directly to master
+    # Permissions required to push commits directly to main
     permissions:
       contents: write
     steps:
@@ -21,6 +21,7 @@ jobs:
 
       - name: Update Casks using Livecheck
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.HOMEBREW_PAT }}
         run: |
           # Fetch the latest version via livecheck. It outputs nothing if no new version exists.
@@ -36,8 +37,8 @@ jobs:
             # Update the cask file and commit locally without opening a PR
             brew bump-cask-pr --write-only --commit --no-audit --version="$NEW_VERSION" trader-workstation@stable
 
-            # Push directly to master
-            git push origin HEAD:master
+            # Push directly to main using GITHUB_TOKEN (setup-homebrew replaces the checkout's .git/config)
+            git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
           else
             echo "No new version found. Everything is up to date."
           fi
